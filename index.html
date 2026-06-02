@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automotive Cockpit Designer Pro - Interactive Multi-Display CAD</title>
+    
+    <!-- Meta Descriptions for SEO -->
+    <meta name="description" content="An interactive engineering tool to design and layout multi-display automotive cockpits. Edit screen dimensions, position modules, and view real-time boundary contraction or expansion.">
+    <meta name="keywords" content="Automotive Cockpit Design, Screen Layout, Instrument Cluster, IVI Portrait Display, Rear Seat Entertainment, Automotive CAD, Screen Dimensions">
+    <meta name="author" content="Antigravity Designer">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Application Header -->
+        <header>
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <!-- Dashboard Steering/Cockpit SVG Icon -->
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2h2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 1.62-.51 3.12-1.37 4.39z"/>
+                    </svg>
+                </div>
+                <h1>Cockpit<span>Designer Pro</span></h1>
+            </div>
+            
+            <div class="header-actions">
+                <button id="btn-export-json" class="btn" title="Export layout parameters as JSON">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export JSON
+                </button>
+                <button id="btn-import-json-trigger" class="btn" title="Import layout parameters JSON">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Import JSON
+                </button>
+                <input type="file" id="btn-import-json" accept=".json" style="display: none;">
+                <button id="btn-export-svg" class="btn btn-primary" title="Download SVG CAD file">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    Export SVG
+                </button>
+                <button id="btn-export-jpeg" class="btn btn-primary" title="Download JPEG CAD drawing" style="background: linear-gradient(135deg, var(--accent-success), var(--accent-secondary));">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    Export JPEG
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Workspace and Controls layout -->
+        <main class="main-layout">
+            <!-- Canvas Workspace -->
+            <section id="workspace">
+                <!-- Status overlays on canvas -->
+                <div class="canvas-badge">
+                    Canvas Scale: <span id="scale-indicator">1 CM = 8 PX</span> &nbsp;|&nbsp; Origin: <span id="origin-indicator">Center</span>
+                </div>
+                
+                <div class="view-toggles">
+                    <button id="view-2d-btn" class="view-toggle-btn active">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                        2D CAD Blueprint
+                    </button>
+                    <button id="view-3d-btn" class="view-toggle-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        3D Isometric Model
+                    </button>
+                    <button id="toggle-dimensions-btn" class="view-toggle-btn active" title="Toggle dimensions visibility in 2D and 3D diagrams">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="9" x2="10" y2="15"></line><line x1="14" y1="9" x2="14" y2="15"></line></svg>
+                        Dimensions: ON
+                    </button>
+                </div>
+                
+                <!-- Zoom and Pan Controls -->
+                <div class="view-controls">
+                    <button id="zoom-in" class="control-btn-icon" title="Zoom In">+</button>
+                    <button id="zoom-out" class="control-btn-icon" title="Zoom Out">-</button>
+                    <button id="zoom-reset" class="control-btn-icon" title="Reset View">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+                    </button>
+                </div>
+
+                <div class="canvas-container">
+                    <!-- SVG CAD drawing interface -->
+                    <svg id="cad-canvas" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <!-- Screen Glass gradient background -->
+                            <linearGradient id="screen-glass-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1e293b" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+                            </linearGradient>
+                            
+                            <!-- Bounding Platform gradient background -->
+                            <linearGradient id="platform-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#111827" stop-opacity="0.6"/>
+                                <stop offset="100%" stop-color="#1e293b" stop-opacity="0.4"/>
+                            </linearGradient>
+
+                            <!-- Speaker Grille Mesh Pattern -->
+                            <pattern id="speaker-mesh-pattern" width="4" height="4" patternUnits="userSpaceOnUse">
+                                <rect width="4" height="4" fill="#0b0e14" />
+                                <circle cx="2" cy="2" r="1.1" fill="#1e293b" />
+                                <circle cx="2" cy="2" r="0.6" fill="#334155" />
+                            </pattern>
+
+                            <!-- Speaker Tweeter Radial Gradient -->
+                            <radialGradient id="tweeter-gradient" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="60%" stop-color="#111827"/>
+                                <stop offset="100%" stop-color="#030712"/>
+                            </radialGradient>
+
+                            <!-- Dimension Arrow Marker -->
+                            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 2 L 10 5 L 0 8 z" fill="#94a3b8" />
+                            </marker>
+                            <marker id="arrow-active" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 2 L 10 5 L 0 8 z" fill="#38bdf8" />
+                            </marker>
+                        </defs>
+                        
+                        <!-- Grid Overlay -->
+                        <g id="grid-group"></g>
+                        
+                        <!-- Transform group for Zoom and Pan -->
+                        <g id="transform-group">
+                            <!-- Dashboards/Platform boundary structure -->
+                            <rect id="platform-rect" class="platform-bg" />
+                            
+                            <!-- Main cockpit outline -->
+                            <rect id="platform-outline" class="platform-boundary" />
+                            
+                            <!-- Draggable borders/walls -->
+                            <line id="border-left" class="platform-border-handle" style="cursor: ew-resize;" />
+                            <line id="border-right" class="platform-border-handle" style="cursor: ew-resize;" />
+                            <line id="border-top" class="platform-border-handle" style="cursor: ns-resize;" />
+                            <line id="border-bottom" class="platform-border-handle" style="cursor: ns-resize;" />
+                            
+                            <!-- Connection guides or alignment guidelines -->
+                            <g id="alignment-guides-group"></g>
+                            
+                            <!-- Bounding platform corner anchors (4 blue dots) -->
+                            <circle id="anchor-tl" class="corner-anchor" r="8" />
+                            <circle id="anchor-tr" class="corner-anchor" r="8" />
+                            <circle id="anchor-bl" class="corner-anchor" r="8" />
+                            <circle id="anchor-br" class="corner-anchor" r="8" />
+                            
+                            <!-- Active Cockpit Text Label -->
+                            <text id="platform-label" x="500" y="80" text-anchor="middle" font-family="Outfit" font-size="20" font-weight="600" fill="var(--text-secondary)" opacity="0.3">Cockpit platform</text>
+                            
+                            <!-- Container for dynamic screen graphics -->
+                            <g id="screens-group"></g>
+                            
+                            <!-- Container for temporary measurement / dimension annotations -->
+                            <g id="dimensions-group"></g>
+                        </g>
+                    </svg>
+                </div>
+                
+                <!-- 3D Isometric View Layer -->
+                <div id="three-d-layer">
+                    <div class="rotator-hint">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                        Drag to rotate dashboard model
+                    </div>
+                    <div class="scene-container" id="scene-3d">
+                        <div class="platform-3d" id="platform-3d-model"></div>
+                        <!-- Screens in 3D are generated dynamically by javascript -->
+                    </div>
+                </div>
+                
+                <!-- Sidebar collapse toggle button -->
+                <button id="sidebar-toggle" class="sidebar-toggle-btn" title="Toggle Sidebar">
+                    <svg class="toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </section>
+            
+            <!-- Controls Sidebar -->
+            <aside id="controls-sidebar">
+                
+                <!-- Presets and Layout Presets -->
+                <section class="panel-section">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                        Layout Presets
+                    </div>
+                    <div class="presets-group">
+                        <button id="preset-default" class="btn">Default Setup</button>
+                        <button id="preset-panoramic" class="btn">Panoramic Row</button>
+                        <button id="preset-compact" class="btn">Compact Layout</button>
+                        <button id="preset-custom" class="btn">Reset Layout</button>
+                    </div>
+                </section>
+                
+                <!-- Screen Selector Card Grid -->
+                <section class="panel-section">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                        Select Active Screen
+                    </div>
+                    <div class="screen-selector-grid" id="screen-selector">
+                        <!-- Filled in dynamically -->
+                    </div>
+                </section>
+                
+                <!-- Display Dimensions Editor -->
+                <section class="panel-section" id="section-dimensions">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24"><path d="M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+                        Screen Properties: <span id="selected-screen-name" style="color: var(--accent-primary); margin-left: 5px;">None</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="screen-length">Length / Width (cm)</label>
+                            <input type="number" id="screen-length" min="5" max="150" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="screen-breadth">Breadth / Height (cm)</label>
+                            <input type="number" id="screen-breadth" min="5" max="100" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="screen-thickness">Thickness / Depth (cm)</label>
+                            <input type="number" id="screen-thickness" min="0.1" max="10" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="screen-orientation">Orientation</label>
+                            <select id="screen-orientation">
+                                <option value="landscape">Landscape</option>
+                                <option value="portrait">Portrait</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dimensions Fine-Tune</label>
+                        <div class="slider-container">
+                            <input type="range" id="screen-length-slider" min="5" max="150" step="0.5">
+                        </div>
+                    </div>
+                </section>
+
+
+
+                <!-- Screen Position coordinates editor -->
+                <section class="panel-section" id="section-positions">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        Position offset from Center
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="screen-pos-x">X Position (cm)</label>
+                            <input type="number" id="screen-pos-x" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="screen-pos-y">Y Position (cm)</label>
+                            <input type="number" id="screen-pos-y" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Horizontal Position Adjustment</label>
+                        <div class="slider-container">
+                            <input type="range" id="screen-x-slider" min="-150" max="150" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Vertical Position Adjustment</label>
+                        <div class="slider-container">
+                            <input type="range" id="screen-y-slider" min="-100" max="100" step="0.5">
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Bounding Box & Canvas options -->
+                <section class="panel-section">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24"><path d="M22 2H2v20h20V2zM20 20H4V4h16v16zM6 6h12v12H6V6z"/></svg>
+                        Cockpit Bounding Platform
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="platform-padding">Margin Padding (cm)</label>
+                            <input type="number" id="platform-padding" min="2" max="30" value="8" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="grid-size">CAD Grid Snapping</label>
+                            <select id="grid-size">
+                                <option value="0">No Snapping</option>
+                                <option value="1">1 cm</option>
+                                <option value="2">2 cm</option>
+                                <option value="5" selected>5 cm</option>
+                                <option value="10">10 cm</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Card -->
+                    <div class="stats-card">
+                        <div class="stat-item">
+                            <label>Platform width</label>
+                            <span id="platform-w-stat" class="stat-val">0.0 cm</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Platform height</label>
+                            <span id="platform-h-stat" class="stat-val">0.0 cm</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Total area</label>
+                            <span id="platform-area-stat" class="stat-val">0.0 m²</span>
+                        </div>
+                        <div class="stat-item">
+                            <label>Total Screens</label>
+                            <span id="screen-count-stat" class="stat-val">5 / 5</span>
+                        </div>
+                    </div>
+
+                    <!-- Layout alerts or Warnings (e.g. overlap check) -->
+                    <div id="overlap-warning" class="warning-panel">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        <span><strong>Warning:</strong> Screens are overlapping in the current layout setup. Correct spacing to resolve.</span>
+                    </div>
+                </section>
+
+            </aside>
+        </main>
+    </div>
+    
+    <!-- Application Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>

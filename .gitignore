@@ -1,0 +1,9 @@
+# Ignore packaged files and reference images
+*.zip
+*.jpeg
+*.jpg
+*.png
+.DS_Store
+.idea/
+.vscode/
+node_modules/
